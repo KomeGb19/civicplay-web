@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { SmoothCursor } from "@/components/ui/smooth-cursor";
 import { AuthSessionProvider } from "@/components/providers/session-provider";
 import { Analytics } from "@vercel/analytics/next";
+import { PaymentDeepLink } from "@/components/PaymentDeepLink";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -90,6 +91,7 @@ export default function RootLayout({
         <AuthSessionProvider>
           <SmoothCursor />
           {children}
+          <PaymentDeepLink />
           <Analytics />
         </AuthSessionProvider>
       </body>
