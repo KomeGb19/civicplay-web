@@ -4,6 +4,7 @@ import { CHAPTERS, LINKS, type Chapter } from "@/lib/chapters";
 import { useMemo, useState, useEffect } from "react";
 import TextLoop, { TextLoopShape } from "@/components/TextLoop";
 import DepthText from "@/components/DepthText";
+import { DonateCardModal } from "./DonateCardModal";
 
 type ChapterCopyProps = {
   active: Chapter;
@@ -46,6 +47,7 @@ export function ChapterCopy({
   const [fontSize, setFontSize] = useState(46);
   const [ribbonWidth, setRibbonWidth] = useState(86);
   const [shape, setShape] = useState<TextLoopShape>("circle");
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
@@ -186,16 +188,18 @@ export function ChapterCopy({
             ) : null}
 
             {isCards ? (
-              <a
-                href={`${LINKS.contactMailto}?subject=${encodeURIComponent("Civic Play card game")}`}
-                className="mt-6 inline-block rounded-full bg-white/10 px-6 py-3 font-[family-name:var(--font-syne)] text-sm font-bold uppercase tracking-wide text-[var(--color-cream)] ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
+              <button
+                onClick={() => setIsCardModalOpen(true)}
+                className="mt-6 inline-block rounded-full bg-green/10 px-6 py-3 font-[family-name:var(--font-syne)] text-sm font-bold uppercase border-1 border-green/20 tracking-wide text-[var(--color-cream)] ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20 cursor-pointer"
               >
-                Ask about the card game
-              </a>
+                Get the Physical Game
+              </button>
             ) : null}
           </div>
         );
       })}
+
+      <DonateCardModal open={isCardModalOpen} onClose={() => setIsCardModalOpen(false)} />
     </div>
   );
 }
