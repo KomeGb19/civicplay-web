@@ -18,7 +18,10 @@ function opacityForChapter(chapter: Chapter, progress: number) {
   // For the first chapter (hook), make it visible immediately on page load
   const isFirstChapter = chapter.id === "hook";
   const fadeInOffset = isFirstChapter ? 0.04 : 0;
-  const fadeIn = Math.min(1, Math.max(0, (progress - start + fadeInOffset) / 0.04));
+  const fadeIn = Math.min(
+    1,
+    Math.max(0, (progress - start + fadeInOffset) / 0.04),
+  );
   const fadeOut = Math.min(1, Math.max(0, (end - progress) / 0.04));
   // Peak at mid of chapter
   const peak =
@@ -26,7 +29,11 @@ function opacityForChapter(chapter: Chapter, progress: number) {
   return Math.min(fadeIn, fadeOut, Math.max(peak, fadeIn * fadeOut));
 }
 
-export function ChapterCopy({ active, progress, onOpenPartnerModal }: ChapterCopyProps) {
+export function ChapterCopy({
+  active,
+  progress,
+  onOpenPartnerModal,
+}: ChapterCopyProps) {
   const layers = useMemo(
     () =>
       CHAPTERS.map((chapter) => ({
@@ -71,6 +78,7 @@ export function ChapterCopy({ active, progress, onOpenPartnerModal }: ChapterCop
     <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-5 md:px-10">
       {layers.map(({ chapter, opacity }) => {
         const isCta = chapter.id === "cta";
+        const isCards = chapter.id === "cards";
         return (
           <div
             key={chapter.id}
@@ -79,7 +87,8 @@ export function ChapterCopy({ active, progress, onOpenPartnerModal }: ChapterCop
               opacity,
               transform: `translateY(${(1 - opacity) * 28}px) scale(${0.96 + opacity * 0.04})`,
               visibility: opacity < 0.02 ? "hidden" : "visible",
-              pointerEvents: isCta && opacity > 0.4 ? "auto" : "none",
+              pointerEvents:
+                (isCta || isCards) && opacity > 0.4 ? "auto" : "none",
             }}
             aria-hidden={chapter.id !== active.id}
           >
@@ -174,6 +183,15 @@ export function ChapterCopy({ active, progress, onOpenPartnerModal }: ChapterCop
                   Contact
                 </a> */}
               </div>
+            ) : null}
+
+            {isCards ? (
+              <a
+                href={`${LINKS.contactMailto}?subject=${encodeURIComponent("Civic Play card game")}`}
+                className="mt-6 inline-block rounded-full bg-white/10 px-6 py-3 font-[family-name:var(--font-syne)] text-sm font-bold uppercase tracking-wide text-[var(--color-cream)] ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20"
+              >
+                Ask about the card game
+              </a>
             ) : null}
           </div>
         );

@@ -1,35 +1,11 @@
 import type { Metadata } from "next";
-import { DM_Sans, Syne, Cal_Sans, Geist } from "next/font/google";
+import { geist, syne, dmSans, calSans } from "@/lib/fonts";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { SmoothCursor } from "@/components/ui/smooth-cursor";
 import { AuthSessionProvider } from "@/components/providers/session-provider";
 import { Analytics } from "@vercel/analytics/next";
 import { PaymentDeepLink } from "@/components/PaymentDeepLink";
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
-
-const syne = Syne({
-  subsets: ["latin"],
-  variable: "--font-syne",
-  display: "swap",
-  weight: ["600", "700", "800"],
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
-
-const calSans = Cal_Sans({
-  subsets: ["latin"],
-  variable: "--font-cal",
-  display: "swap",
-  weight: ["400"],
-  adjustFontFallback: false,
-});
 
 const siteUrl = process.env.NEXTAUTH_URL || "https://civicplay.ng";
 // Remove trailing slash if present

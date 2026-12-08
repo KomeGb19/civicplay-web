@@ -1,10 +1,5 @@
 export type ChapterId =
-  | "hook"
-  | "problem"
-  | "product"
-  | "howto"
-  | "proof"
-  | "cta";
+  | "hook" | "problem" | "product" | "howto" | "cards" | "proof" | "cta";
 
 export type Chapter = {
   id: ChapterId;
@@ -41,15 +36,23 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "howto",
-    range: [0.48, 0.68],
+    range: [0.48, 0.6],
     headline: "LEVELS. TIMERS.\nSTREAKS. SCORES.",
     subline:
       "Timed questions, instant feedback, and progress tracking turn civic learning into a game you want to finish.",
     bg: "#123a2a",
   },
   {
+  id: "cards",
+  range: [0.6, 0.76],
+  headline: "THE GAME,\nIN YOUR HANDS.",
+  subline:
+    "Civic Play also comes as a physical card game for classrooms, clubs and game nights.",
+  bg: "#0f3a26",
+},
+  {
     id: "proof",
-    range: [0.68, 0.84],
+    range: [0.76, 0.88],
     headline: "BUILT FOR IMPACT.\nBACKED BY VOICES\nTHAT MATTER.",
     subline:
       "“Finding an avenue to get young people interested in civic obligation is innovative and welcoming” — Chiamaka Okafor-Onumah, MILID Foundation",
@@ -57,7 +60,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "cta",
-    range: [0.84, 1],
+    range: [0.88, 1],
     headline: "READY TO PLAY\nYOUR PART?",
     subline: "Join Nigeria’s civic quiz arena. Learn. Compete. Strengthen democracy.",
     bg: "#0b1f3a",

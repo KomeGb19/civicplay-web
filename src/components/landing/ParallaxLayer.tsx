@@ -14,6 +14,7 @@ import {
   TimerBadge,
 } from "@/components/landing/Props";
 import TextLoop from "@/components/TextLoop";
+import { CardGameParallax } from "@/components/cards/CardGameParallax";
 
 type ParallaxLayerProps = {
   progress: number;
@@ -29,6 +30,9 @@ function clamp01(n: number) {
 
 export function ParallaxLayer({ progress }: ParallaxLayerProps) {
   const p = clamp01(progress);
+
+  const cardsVis =
+    clamp01((p - 0.57) / 0.04) * (1 - clamp01((p - 0.76) / 0.04));
 
   // Character: peeks at start, rises fully by product chapter
   const charY = lerp(58, 18, clamp01((p - 0.05) / 0.4));
@@ -129,7 +133,7 @@ export function ParallaxLayer({ progress }: ParallaxLayerProps) {
         style={{
           right: `${phoneX}%`,
           top: `${phoneY}%`,
-          opacity: phoneOpacity * (1 - clamp01((p - 0.62) / 0.15)),
+          opacity: phoneOpacity * (1 - clamp01((p - 0.5) / 0.1)),
           transform: `rotate(${lerp(8, -4, phoneOpacity)}deg) scale(${lerp(0.85, 1, phoneOpacity)})`,
         }}
       />
@@ -173,7 +177,7 @@ export function ParallaxLayer({ progress }: ParallaxLayerProps) {
           Roundcheck
         </p>
         <p className="mt-2 text-sm leading-snug text-[var(--color-cream)]">
-          Youth-led fact-checking Organization <br />  Civic Play is our next
+          Youth-led fact-checking Organization <br /> Civic Play is our next
           civic-tech push.
         </p>
       </div>
@@ -198,11 +202,13 @@ export function ParallaxLayer({ progress }: ParallaxLayerProps) {
         className="absolute left-1/2 h-[42vh] w-auto max-w-[280px] -translate-x-1/2 md:h-[52vh] md:max-w-[340px]"
         style={{
           bottom: `${-charY + 8}%`,
-          opacity: charOpacity,
+          opacity: charOpacity * (1 - cardsVis),
           transform: `translateX(${charTranslateX}%) scale(${charScale})`,
           transformOrigin: "bottom center",
         }}
       />
+
+      <CardGameParallax progress={p} />
 
       {/* Soft vignette */}
       <div
