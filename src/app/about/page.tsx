@@ -4,6 +4,7 @@ import { Nav } from "@/components/landing/Nav";
 import { MenuOverlay } from "@/components/landing/MenuOverlay";
 import { BecomePartnerModal } from "@/components/landing/BecomePartnerModal";
 import { EndFooter } from "@/components/landing/EndFooter";
+import { CardGameSection } from "@/components/cards/CardGameSection";
 import { useState } from "react";
 import {
   BookOpen,
@@ -188,6 +189,8 @@ export default function AboutPage() {
               </div>
             </div>
           </section>
+
+          <CardGameSection />
 
           {/* How It Works */}
           <section className="mb-24">

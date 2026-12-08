@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SCROLL_HEIGHT_VH = 520;
+const SCROLL_HEIGHT_VH = 580;
 
 function prefersReducedMotion() {
   if (typeof window === "undefined") return false;
