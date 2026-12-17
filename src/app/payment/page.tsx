@@ -1,25 +1,12 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { PaymentApp } from "@/components/payment/PaymentApp";
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+export const metadata: Metadata = {
+  title: "Order Civic Play Card Packs",
+  description:
+    "Buy the Civic Play civic education card game — decks for classrooms, clubs and game nights. Pay securely with Paystack.",
+};
 
-/**
- * Short, shareable payment link: civicplay.ng/donate
- * Sends people to the site with the donate card open, keeping any
- * tracking parameters (utm_source and so on).
- */
-export default async function PaymentPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const incoming = await searchParams;
-  const next = new URLSearchParams();
-
-  for (const [key, value] of Object.entries(incoming)) {
-    if (typeof value === "string") next.set(key, value);
-    else if (Array.isArray(value)) value.forEach((v) => next.append(key, v));
-  }
-  next.set("payment", "1");
-
-  redirect(`/?${next.toString()}`);
+export default function PaymentPage() {
+  return <PaymentApp />;
 }
