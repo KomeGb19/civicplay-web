@@ -1,35 +1,25 @@
 "use client";
 
-import { Suspense, useCallback } from "react";
+import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { DonateCardModal } from "@/components/landing/DonateCardModal";
 
 /**
- * Opens the donate card whenever the URL has ?donate=1 (or ?donate=true).
- * Closing it removes the parameter, so a refresh doesn't reopen the card.
+ * Handles the shareable payment link: civicplay.ng/payment
+ * When the URL carries ?payment=1, navigate to the card-pack order page so the
+ * order summary can open there. Closing the order summary strips the param so
+ * a refresh doesn't reopen it (handled by the payment page itself).
  */
-function PaymentFromUrl() {
+export function PaymentDeepLink() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
 
-  const flag = params.get("payment");
-  const open = flag === "1" || flag === "true";
-
-  const close = useCallback(() => {
-    const next = new URLSearchParams(params.toString());
-    next.delete("payment");
-    const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  useEffect(() => {
+    const flag = params.get("payment");
+    if ((flag === "1" || flag === "true") && pathname !== "/payment") {
+      router.replace("/payment?payment=1", { scroll: false });
+    }
   }, [params, pathname, router]);
 
-  return <DonateCardModal open={open} onClose={close} />;
-}
-
-export function PaymentDeepLink() {
-  return (
-    <Suspense fallback={null}>
-      <PaymentFromUrl />
-    </Suspense>
-  );
+  return null;
 }
