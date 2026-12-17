@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { geist, syne, dmSans, calSans } from "@/lib/fonts";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -67,7 +68,9 @@ export default function RootLayout({
         <AuthSessionProvider>
           <SmoothCursor />
           {children}
-          <PaymentDeepLink />
+          <Suspense fallback={null}>
+            <PaymentDeepLink />
+          </Suspense>
           <Analytics />
         </AuthSessionProvider>
       </body>
