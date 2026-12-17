@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PaymentApp } from "@/components/payment/PaymentApp";
 
 export const metadata: Metadata = {
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function PaymentPage() {
-  return <PaymentApp />;
+  return (
+    <Suspense fallback={null}>
+      <PaymentApp />
+    </Suspense>
+  );
 }
