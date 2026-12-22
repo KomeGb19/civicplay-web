@@ -29,14 +29,22 @@ export function CardPack({
   return (
     <article
       className={[
-        "relative flex flex-col h-full rounded-2xl p-6 bg-[var(--color-navy-deep)]/80 backdrop-blur-md transition-all hover:bg-[var(--color-navy-deep)]/90",
+        "relative flex flex-col h-full rounded-2xl  overflow-hidden p-6 bg-[var(--color-green)]/50 backdrop-blur-md transition-all hover:bg-[var(--color-green)]/20 hover:scale-105 duration-500",
         borderColor,
         shadow,
       ].join(" ")}
     >
+      {/* subtle grain texture clipped to the card's rounded corners */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[-1] opacity-50"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E")`,
+        }}
+        aria-hidden
+      />
       {pack.label && (
-        <span className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-green)]/10 border border-[var(--color-green)]/30 text-[var(--color-green)] text-[10px] font-[family-name:var(--font-cal)] font-bold uppercase tracking-wider">
-          <Star className="h-3 w-3 fill-[var(--color-green)]" aria-hidden />
+        <span className="absolute top-4 right-4 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-gold)]/10 border border-[var(--color-gold)]/30 text-[var(--color-gold)] text-[10px] font-[family-name:var(--font-cal)] font-bold uppercase tracking-wider">
+          <Star className="h-3 w-3 fill-[var(--color-gold)]" aria-hidden />
           {pack.label}
         </span>
       )}
@@ -80,9 +88,7 @@ export function CardPack({
       </div>
 
       {quantity > 0 && (
-        <div
-          className="mt-auto pt-4 border-t border-cream/10 flex items-baseline gap-2"
-        >
+        <div className="mt-auto pt-4 border-t border-cream/10 flex items-baseline gap-2">
           <span className="font-cal text-sm text-cream/80">Subtotal</span>
           <span className="font-display text-sm font-bold text-[var(--color-green)]">
             {formatNaira(subtotal * 100)}

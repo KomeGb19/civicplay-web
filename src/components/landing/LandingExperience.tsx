@@ -7,6 +7,7 @@ import { Nav } from "@/components/landing/Nav";
 import { ParallaxLayer } from "@/components/landing/ParallaxLayer";
 import { BecomePartnerModal } from "@/components/landing/BecomePartnerModal";
 import { CHAPTERS, chapterAtProgress } from "@/lib/chapters";
+import { submitPartnershipInquiry } from "@/lib/partners";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -239,6 +240,9 @@ export function LandingExperience() {
       <BecomePartnerModal
         open={partnerModalOpen}
         onClose={() => setPartnerModalOpen(false)}
+        onSubmit={async (data) => {
+          await submitPartnershipInquiry(data);
+        }}
       />
 
       {/* Screen-reader chapter list */}

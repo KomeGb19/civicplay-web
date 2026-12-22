@@ -1,24 +1,22 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { CARD_PACKS } from "@/components/payment/packs";
 import { connectDb } from "@/lib/db";
-import { Payment } from "@/models/Payment";
 import { initializeTransaction } from "@/lib/paystack";
+import { Payment } from "@/models/Payment";
 
+// Only what we need from the browser. Prices and totals are NOT trusted:
+// the server rebuilds them from CARD_PACKS below.
 const LineItemSchema = z.object({
   packId: z.string(),
-  packName: z.string(),
-  decks: z.number().int().nonnegative(),
-  quantity: z.number().int().nonnegative(),
-  unitPriceKobo: z.number().int().nonnegative(),
-  subtotalKobo: z.number().int().nonnegative(),
+  quantity: z.number().int().min(1).max(100),
 });
 
 const BodySchema = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, "Name is required").max(120),
   email: z.string().email("Invalid email address"),
-  phone: z.string().min(1, "Phone number is required"),
+  phone: z.string().min(1, "Phone number is required").max(30),
   lineItems: z.array(LineItemSchema).nonempty("At least one item is required"),
-  grandTotalKobo: z.number().int().positive("Total must be greater than zero"),
 });
 
 function getBaseUrl(): string {
@@ -55,7 +53,27 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, phone, lineItems, grandTotalKobo } = parsed.data;
+  const { name, email, phone } = parsed.data;
+
+  // Rebuild the order from our own price list.
+  const lineItems = [];
+  let grandTotalKobo = 0;
+  for (const item of parsed.data.lineItems) {
+    const pack = CARD_PACKS.find((p) => p.id === item.packId);
+    if (!pack) {
+      return NextResponse.json({ error: "Unknown pack" }, { status: 400 });
+    }
+    const subtotalKobo = pack.priceKobo * item.quantity;
+    grandTotalKobo += subtotalKobo;
+    lineItems.push({
+      packId: pack.id,
+      packName: pack.name,
+      decks: pack.decks,
+      quantity: item.quantity,
+      unitPriceKobo: pack.priceKobo,
+      subtotalKobo,
+    });
+  }
 
   await connectDb();
 
@@ -64,7 +82,9 @@ export async function POST(request: Request) {
 
   try {
     const baseUrl = getBaseUrl();
-    const callbackUrl = `${baseUrl}/payment/callback?reference=${reference}`;
+    // No ?reference= here. Paystack adds reference and trxref itself, and
+    // adding our own made the callback receive `reference` twice.
+    const callbackUrl = `${baseUrl}/payment/callback`;
 
     // Create the order record as pending.
     await Payment.create({

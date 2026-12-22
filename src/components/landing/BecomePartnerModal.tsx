@@ -1,8 +1,9 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useState } from "react";
 
-type FormValues = {
+export type FormValues = {
   name: string;
   email: string;
   organization: string;
@@ -116,7 +117,13 @@ export function BecomePartnerModal({
       {/* Card-based modal content */}
       <div className="relative w-full max-w-2xl mx-auto h-full max-h-[90vh] flex flex-col">
         {/* Modal background card */}
-        <div className="my-auto w-full rounded-2xl bg-navy-deep/90 backdrop-blur-xl border border-cream/20 shadow-2xl">
+        <motion.div
+          className="my-auto w-full rounded-2xl bg-navy-deep/90 backdrop-blur-xl border border-cream/20 shadow-2xl"
+          initial={{ opacity: 0, y: 40, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 40, scale: 0.95 }}
+          transition={{ duration: 0.3 }}
+        >
           {/* Header with close button */}
           <div className="flex items-center justify-between p-6 border-b border-cream/10">
             <h2 className="text-xl font-[family-name:var(--font-syne)] font-bold text-cream">
@@ -136,7 +143,7 @@ export function BecomePartnerModal({
           <div className="p-6 space-y-6 overflow-y-auto max-h-[70vh] scrollbar scrollbar-thin scrollbar-track-[var(--color-navy-deep)]/20 scrollbar-thumb-[var(--color-cream)]/30 hover:scrollbar-thumb-[var(--color-cream)]/50">
             {/* Success state */}
             {submitStatus === "success" && (
-              <div className="space-y-4 text-center">
+              <div className="space-y-4 text-center flex flex-col items-center justify-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green/20 text-green mb-2">
                   ✓
                 </div>
@@ -287,7 +294,9 @@ export function BecomePartnerModal({
 
                 <div className="space-y-4">
                   {loading ? (
-                    <div className="loader mx-auto" />
+                    <span className="flex items-center justify-center w-full rounded-full bg-green/20 px-6 py-2..5">
+                      <div className="loader mx-auto" />
+                    </span>
                   ) : (
                     <button
                       type="submit"
@@ -308,7 +317,7 @@ export function BecomePartnerModal({
               </form>
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );
