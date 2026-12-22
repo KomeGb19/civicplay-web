@@ -1,12 +1,8 @@
 import { Layers, Users, WifiOff } from "lucide-react";
 import { CardShowcase } from "@/components/cards/CardShowcase";
-import { DonateCardModal } from "@/components/landing/DonateCardModal";
-import { useState } from "react";
 
 /** About-page section: copy on the left, the animated 3D cards on the right. */
 export function CardGameSection() {
-  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
-
   return (
     <section className="mb-24">
       <div className="grid items-center gap-10 md:grid-cols-2">
@@ -46,18 +42,17 @@ export function CardGameSection() {
             ))}
           </ul>
 
-          <button
-            onClick={() => setIsCardModalOpen(true)}
+          <a
+            href="/payment"
             className="mt-8 inline-block rounded-full bg-[var(--color-navy-deep)]/60 px-8 py-4 font-[family-name:var(--font-cal)] text-lg font-bold uppercase tracking-wide text-[var(--color-cream)] ring-2 ring-[var(--color-green)]/40 transition hover:-translate-y-1 hover:bg-[var(--color-green)] hover:text-[var(--color-navy-deep)] cursor-pointer"
           >
             Get the Physical Game
-          </button>
+          </a>
         </div>
 
         <CardShowcase className="mx-auto w-full max-w-[560px]" />
       </div>
 
-      <DonateCardModal open={isCardModalOpen} onClose={() => setIsCardModalOpen(false)} />
     </section>
   );
 }

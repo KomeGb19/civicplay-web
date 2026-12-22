@@ -20,6 +20,7 @@ export function PaymentApp() {
   const router = useRouter();
   const pathname = usePathname();
 
+  const [menuOpen, setMenuOpen] = useState(false);
   const flag = params.get("payment");
   const openFromUrl = flag === "1" || flag === "true";
   const [isModalOpen, setIsModalOpen] = useState(openFromUrl);
@@ -127,10 +128,10 @@ export function PaymentApp() {
   return (
     <>
       {/* Header Nav */}
-      <Nav progress={0} onOpenMenu={() => {}} />
+      <Nav progress={0} onOpenMenu={() => setMenuOpen(true)} />
 
       {/* Mobile Menu Overlay */}
-      <MenuOverlay open={false} onClose={() => {}} />
+      <MenuOverlay open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       {/* Page shell — matches AboutPage UI pattern */}
       <div className="relative min-h-[calc(100vh-64px)] overflow-hidden bg-navy text-cream">

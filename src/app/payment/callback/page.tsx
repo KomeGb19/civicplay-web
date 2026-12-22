@@ -129,9 +129,9 @@ const LOOK = {
 } as const;
 
 const linkPrimary =
-  "inline-flex items-center justify-center rounded-full bg-green px-7 py-3 font-display text-sm font-bold uppercase tracking-wide text-navy-deep transition hover:opacity-90";
+  "inline-flex items-center  justify-center max-sm:w-full rounded-full bg-green px-7 py-3 font-display text-sm font-bold uppercase tracking-wide text-navy-deep transition hover:opacity-90";
 const linkGhost =
-  "inline-flex items-center justify-center rounded-full border border-cream/25 px-7 py-3 text-sm font-semibold text-cream transition hover:bg-cream/10";
+  "inline-flex items-center max-sm:w-full justify-center rounded-full border border-cream/25 px-7 py-3 text-sm font-semibold text-cream transition hover:bg-cream/10";
 
 function ResultCard({
   outcome,
