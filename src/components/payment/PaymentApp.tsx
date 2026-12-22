@@ -8,6 +8,7 @@ import { EndFooter } from "@/components/landing/EndFooter";
 import { CardPack } from "@/components/payment/CardPack";
 import { OrderSummaryModal } from "@/components/payment/OrderSummaryModal";
 import { CARD_PACKS, formatNaira, PackId } from "@/components/payment/packs";
+import { FadeUp } from "@/components/animation";
 
 const INITIAL_CART: Record<PackId, number> = {
   starter: 0,
@@ -147,14 +148,18 @@ export function PaymentApp() {
         <main className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-20 sm:px-6 pt-16">
           {/* Hero */}
           <section className="mb-16 text-center">
-            <h1 className="font-display text-4xl font-bold text-cream mb-4 sm:text-5xl">
-              Get the Civic Play card game
-            </h1>
-            <p className="max-w-2xl mx-auto text-lg text-cream/90 leading-relaxed">
-              The same civic questions from the quiz game, printed on a deck of
-              cards you can pass around the classroom, club or game night. No
-              data, no battery, no sign-in — just the cards.
-            </p>
+            <FadeUp reveal="mount" once delay={0} duration={0.8}>
+              <h1 className="font-display text-4xl font-bold text-cream mb-4 sm:text-5xl">
+                Get the Civic Play card game
+              </h1>
+            </FadeUp>
+            <FadeUp reveal="mount" once delay={0.15} duration={0.8}>
+              <p className="max-w-2xl mx-auto text-lg text-cream/90 leading-relaxed">
+                The same civic questions from the quiz game, printed on a deck of
+                cards you can pass around the classroom, club or game night. No
+                data, no battery, no sign-in — just the cards.
+              </p>
+            </FadeUp>
           </section>
 
           {/* Pack gallery */}
@@ -163,14 +168,16 @@ export function PaymentApp() {
               Choose your pack
             </h2>
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {CARD_PACKS.map((pack) => (
+              {CARD_PACKS.map((pack, i) => (
                 <li key={pack.id}>
-                  <CardPack
-                    pack={pack}
-                    quantity={cart[pack.id] || 0}
-                    onQuantityChange={setPackQuantity}
-                    featured={pack.id === "classroom"}
-                  />
+                  <FadeUp reveal="mount" once delay={i * 0.12} duration={0.6}>
+                    <CardPack
+                      pack={pack}
+                      quantity={cart[pack.id] || 0}
+                      onQuantityChange={setPackQuantity}
+                      featured={pack.id === "classroom"}
+                    />
+                  </FadeUp>
                 </li>
               ))}
             </ul>

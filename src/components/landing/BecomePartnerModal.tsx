@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useState } from "react";
 
 export type FormValues = {
@@ -116,7 +117,13 @@ export function BecomePartnerModal({
       {/* Card-based modal content */}
       <div className="relative w-full max-w-2xl mx-auto h-full max-h-[90vh] flex flex-col">
         {/* Modal background card */}
-        <div className="my-auto w-full rounded-2xl bg-navy-deep/90 backdrop-blur-xl border border-cream/20 shadow-2xl">
+        <motion.div
+          className="my-auto w-full rounded-2xl bg-navy-deep/90 backdrop-blur-xl border border-cream/20 shadow-2xl"
+          initial={{ opacity: 0, y: 40, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 40, scale: 0.95 }}
+          transition={{ duration: 0.3 }}
+        >
           {/* Header with close button */}
           <div className="flex items-center justify-between p-6 border-b border-cream/10">
             <h2 className="text-xl font-[family-name:var(--font-syne)] font-bold text-cream">
@@ -310,7 +317,7 @@ export function BecomePartnerModal({
               </form>
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

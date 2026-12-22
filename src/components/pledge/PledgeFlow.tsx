@@ -14,6 +14,7 @@ import {
   STEPPER_STEPS,
   STORAGE_KEY,
 } from "@/lib/pledge";
+import { FadeUp } from "@/components/animation";
 
 type Phase = "welcome" | "steps" | "done";
 type Signing = "idle" | "signing" | "signed";
@@ -154,10 +155,12 @@ export function PledgeFlow({ pledgeCount }: { pledgeCount?: number }) {
           >
             Welcome. Make your pledge.
           </h1>
-          <p className="mx-auto mt-4 max-w-md text-lg text-cream/90">
-            Three promises, about a minute. Vote your conscience, keep the
-            peace, protect the process.
-          </p>
+          <FadeUp reveal="mount" once delay={0.1} duration={0.7}>
+            <p className="mx-auto mt-4 max-w-md text-lg text-cream/90">
+              Three promises, about a minute. Vote your conscience, keep the
+              peace, protect the process.
+            </p>
+          </FadeUp>
 
           <div className="mt-10">
             <AvatarStack />
@@ -358,9 +361,11 @@ export function PledgeFlow({ pledgeCount }: { pledgeCount?: number }) {
           >
             Thank you, {saved.name.split(" ")[0]}.
           </h2>
-          <p className="mx-auto mt-3 max-w-md text-cream/90">
-            Share your pledge card and ask three friends to join you.
-          </p>
+          <FadeUp reveal="mount" once delay={0.1} duration={0.7}>
+            <p className="mx-auto mt-3 max-w-md text-cream/90">
+              Share your pledge card and ask three friends to join you.
+            </p>
+          </FadeUp>
           {showCount ? (
             <p className="mt-2 text-sm font-semibold text-green">
               {total.toLocaleString("en-NG")} Nigerians have pledged.

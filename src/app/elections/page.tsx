@@ -7,6 +7,11 @@ import { StatPanel } from "@/components/elections/StatPanel";
 import { TicketCard } from "@/components/elections/TicketCard";
 import { BarList } from "@/components/elections/BarList";
 import {
+  FadeUp,
+  SlideReveal,
+  Stagger,
+} from "@/components/animation";
+import {
   CRITIC_CLAIMS,
   ELECTION_META,
   GOVERNMENT_CLAIMS,
@@ -102,25 +107,42 @@ export default function ElectionsPage() {
   return (
     <ElectionsShell>
       <header className="text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-green">
-          Nigeria · 2027 general elections
-        </p>
-        <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-balance sm:text-6xl">
-          Know the facts before you vote
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-cream/90">
-          Dates, candidates, how to get ready, and a sourced look at the last
-          three years. No endorsements, just facts you can check.
-        </p>
+        <FadeUp reveal="mount" once delay={0} duration={0.8}>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-green">
+            Nigeria · 2027 general elections
+          </p>
+        </FadeUp>
+        <FadeUp reveal="mount" once delay={0.1} duration={0.8} className="mt-4">
+          <h1 className="font-display text-4xl font-bold leading-tight text-balance sm:text-6xl">
+            Know the facts before you vote
+          </h1>
+        </FadeUp>
+        <FadeUp reveal="mount" once delay={0.2} duration={0.8}>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-cream/90">
+            Dates, candidates, how to get ready, and a sourced look at the last
+            three years. No endorsements, just facts you can check.
+          </p>
+        </FadeUp>
 
-        <div className="mt-8">
-          <Countdown targetISO={ELECTION_META.voteStartISO} />
-        </div>
-        <p className="mt-3 text-sm text-cream-muted">
-          until voting opens on Saturday, 16 January 2027 at 8:30 AM
-        </p>
+        <FadeUp reveal="mount" once delay={0.3} duration={0.8}>
+          <div className="mt-8">
+            <Countdown targetISO={ELECTION_META.voteStartISO} />
+          </div>
+        </FadeUp>
+        <FadeUp reveal="mount" once delay={0.4} duration={0.8}>
+          <p className="mt-3 text-sm text-cream-muted">
+            until voting opens on Saturday, 16 January 2027 at 8:30 AM
+          </p>
+        </FadeUp>
 
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <SlideReveal
+          reveal="mount"
+          once
+          delay={0.5}
+          duration={0.8}
+          direction="up"
+          className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+        >
           <a
             href={INEC_LINKS.voterStatus}
             target="_blank"
@@ -135,32 +157,36 @@ export default function ElectionsPage() {
           >
             Test yourself in the civic quiz
           </Link>
-        </div>
+        </SlideReveal>
 
-        <p
-          role="note"
-          className="mx-auto mt-10 max-w-2xl rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-left text-sm leading-relaxed text-cream/90"
-        >
-          <span className="font-bold text-gold">This is moving fast. </span>
-          Court cases are still affecting the timetable and at least one party’s
-          candidate list. We last checked on {ELECTION_META.lastUpdated}.
-          Confirm anything important with INEC.
-        </p>
+        <FadeUp reveal="mount" once delay={0.6} duration={0.8}>
+          <p
+            role="note"
+            className="mx-auto mt-10 max-w-2xl rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-left text-sm leading-relaxed text-cream/90"
+          >
+            <span className="font-bold text-gold">This is moving fast. </span>
+            Court cases are still affecting the timetable and at least one party’s
+            candidate list. We last checked on {ELECTION_META.lastUpdated}.
+            Confirm anything important with INEC.
+          </p>
+        </FadeUp>
 
-        <nav
-          aria-label="On this page"
-          className="mt-8 flex flex-wrap justify-center gap-2"
-        >
-          {CHIPS.map((chip) => (
-            <a
-              key={chip.href}
-              href={chip.href}
-              className="rounded-full border border-cream/20 px-4 py-2 text-sm font-medium text-cream/85 transition hover:bg-cream/10"
-            >
-              {chip.label}
-            </a>
-          ))}
-        </nav>
+        <Stagger reveal="mount" once delay={0.7} stagger={0.06}>
+          <nav
+            aria-label="On this page"
+            className="mt-8 flex flex-wrap justify-center gap-2"
+          >
+            {CHIPS.map((chip) => (
+              <a
+                key={chip.href}
+                href={chip.href}
+                className="rounded-full border border-cream/20 px-4 py-2 text-sm font-medium text-cream/85 transition hover:bg-cream/10"
+              >
+                {chip.label}
+              </a>
+            ))}
+          </nav>
+        </Stagger>
       </header>
 
       <Section
