@@ -1,190 +1,231 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { PaymentShell } from "@/components/payment/PaymentShell";
 import { connectDb } from "@/lib/db";
-import { Payment } from "@/models/Payment";
 import { verifyTransaction } from "@/lib/paystack";
+import { pickReference } from "@/lib/payment-ref";
+import { Payment } from "@/models/Payment";
 
 export const metadata: Metadata = {
-  title: "Payment Status — Civic Play",
+  title: "Payment Status | Civic Play",
   description: "Your Civic Play card pack order payment result.",
+  robots: { index: false },
 };
 
-const pageStyle: React.CSSProperties = {
-  fontFamily: "ui-sans-serif, system-ui, sans-serif",
-  background: "#0b1220",
-  color: "#f7f1e4",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  margin: "100px 0px 500px 450px",
-  minHeight: "100vh",
-  padding: "1.5rem",
+// Always verify against Paystack; never serve a cached result.
+export const dynamic = "force-dynamic";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+type Outcome = "success" | "failed" | "pending";
+
+const SUCCESS = {
+  outcome: "success" as const,
+  message: "Payment successful! Your order is confirmed.",
 };
 
-const cardStyle: React.CSSProperties = {
-  maxWidth: 420,
-  width: "100%",
-  padding: "2.5rem 2rem",
-  borderRadius: "1rem",
-  background: "#101b2d",
-  border: "1px solid #2a3a50",
-  textAlign: "center",
-  boxShadow: "0 20px 60px -20px rgba(6, 20, 38, 0.85)",
-};
+async function resolvePayment(
+  reference: string,
+): Promise<{ outcome: Outcome; message: string }> {
+  try {
+    await connectDb();
 
-const badgeBase: React.CSSProperties = {
-  display: "inline-flex",
-  alignItems: "center",
-  gap: "0.5rem",
-  padding: "0.35rem 1rem",
-  borderRadius: "999px",
-  fontWeight: 700,
-  fontSize: "0.85rem",
-  textTransform: "uppercase",
-  letterSpacing: "0.08em",
-  marginBottom: "1rem",
-};
+    const order = await Payment.findOne({ reference }).lean();
+    if (!order) {
+      return {
+        outcome: "failed",
+        message: "We couldn’t find an order for this reference.",
+      };
+    }
+
+    // Already confirmed: the page was refreshed, or the webhook got there first.
+    if (order.status === "success") return SUCCESS;
+
+    const verified = await verifyTransaction(reference);
+
+    if (verified.status === "success") {
+      // The amount Paystack took must match the order we created.
+      if (
+        verified.amount !== order.amountKobo ||
+        verified.currency !== order.currency
+      ) {
+        console.error("payment amount mismatch", {
+          reference,
+          expected: order.amountKobo,
+          received: verified.amount,
+          currency: verified.currency,
+        });
+        return {
+          outcome: "pending",
+          message:
+            "We received your payment but need to review it. Please contact support with your reference.",
+        };
+      }
+
+      await Payment.updateOne(
+        { reference, status: { $ne: "success" } },
+        {
+          $set: {
+            status: "success",
+            paidAt: verified.paid_at ? new Date(verified.paid_at) : new Date(),
+          },
+        },
+      );
+      return SUCCESS;
+    }
+
+    if (verified.status === "failed" || verified.status === "abandoned") {
+      await Payment.updateOne(
+        { reference, status: "pending" },
+        { $set: { status: verified.status } },
+      );
+      return {
+        outcome: "failed",
+        message: `Payment not completed: ${verified.gateway_response || "no reason given"}.`,
+      };
+    }
+
+    // ongoing, pending, processing, queued
+    return {
+      outcome: "pending",
+      message:
+        "Your payment is still being processed. Refresh this page in a minute.",
+    };
+  } catch (error) {
+    console.error("payment verify failed:", error);
+    return {
+      outcome: "failed",
+      message:
+        "We couldn’t verify your payment right now. If you were charged, contact support with your reference.",
+    };
+  }
+}
+
+const LOOK = {
+  success: {
+    Icon: CheckCircle2,
+    badge: "Payment successful",
+    title: "Your order is confirmed",
+    tone: "text-green",
+    ring: "border-green/30",
+    chip: "border-green/35 bg-green/10 text-green",
+  },
+  failed: {
+    Icon: XCircle,
+    badge: "Payment failed",
+    title: "Payment not completed",
+    tone: "text-coral",
+    ring: "border-coral/30",
+    chip: "border-coral/35 bg-coral/10 text-coral",
+  },
+  pending: {
+    Icon: Clock,
+    badge: "Payment pending",
+    title: "We’re still checking",
+    tone: "text-gold",
+    ring: "border-gold/30",
+    chip: "border-gold/35 bg-gold/10 text-gold",
+  },
+} as const;
+
+const linkPrimary =
+  "inline-flex items-center justify-center rounded-full bg-green px-7 py-3 font-display text-sm font-bold uppercase tracking-wide text-navy-deep transition hover:opacity-90";
+const linkGhost =
+  "inline-flex items-center justify-center rounded-full border border-cream/25 px-7 py-3 text-sm font-semibold text-cream transition hover:bg-cream/10";
+
+function ResultCard({
+  outcome,
+  message,
+  reference,
+}: {
+  outcome: Outcome;
+  message: string;
+  reference?: string;
+}) {
+  const look = LOOK[outcome];
+  const { Icon } = look;
+
+  return (
+    <div
+      className={`w-full rounded-3xl border bg-navy-deep/80 p-8 text-center backdrop-blur-md ${look.ring}`}
+    >
+      <span
+        className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-bold uppercase tracking-[0.08em] ${look.chip}`}
+      >
+        <Icon className="size-4" aria-hidden /> {look.badge}
+      </span>
+
+      <h1 className={`mt-5 font-display text-3xl font-bold ${look.tone}`}>
+        {look.title}
+      </h1>
+      <p className="mt-3 text-cream/90">{message}</p>
+
+      {reference ? (
+        <p className="mt-5 break-all font-mono text-xs text-cream-muted">
+          Reference: {reference}
+        </p>
+      ) : null}
+
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        {outcome === "success" ? (
+          <>
+            <Link href="/" className={linkPrimary}>
+              Back to Civic Play
+            </Link>
+            <Link href="/play" className={linkGhost}>
+              Play the quiz
+            </Link>
+          </>
+        ) : outcome === "pending" && reference ? (
+          <>
+            <Link
+              href={`/payment/callback?reference=${reference}`}
+              className={linkPrimary}
+            >
+              Check again
+            </Link>
+            <Link href="/payment" className={linkGhost}>
+              Back to the card packs
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="w-full text-sm text-cream/80 sm:w-auto">
+              Not charged? Try again, or pay by bank transfer.
+            </p>
+            <Link href="/payment" className={linkPrimary}>
+              Return to payment
+            </Link>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default async function PaymentCallbackPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reference?: string }>;
+  searchParams: SearchParams;
 }) {
-  const { reference } = await searchParams;
+  const reference = pickReference(await searchParams);
 
   if (!reference) {
     return (
-      <html>
-        <body style={pageStyle}>
-          <h1>Payment callback</h1>
-          <p>No payment reference was provided.</p>
-        </body>
-      </html>
+      <PaymentShell>
+        <ResultCard
+          outcome="failed"
+          message="We didn’t get a valid payment reference, so there’s nothing to check."
+        />
+      </PaymentShell>
     );
   }
 
-  await connectDb();
-
-  let status: "success" | "failed" = "failed";
-  let message = "Payment could not be verified.";
-
-  try {
-    const verified = await verifyTransaction(reference);
-
-    const order = await Payment.findOne({ reference }).lean();
-    if (!order) {
-      message = "Order not found for this reference.";
-      status = "failed";
-    } else if (verified.status === "success") {
-      await Payment.findOneAndUpdate(
-        { reference },
-        {
-          status: "success",
-          paidAt: new Date(),
-        },
-      );
-      status = "success";
-      message = "Payment successful! Your order is confirmed.";
-    } else {
-      await Payment.findOneAndUpdate(
-        { reference },
-        {
-          status: "failed",
-        },
-      );
-      status = "failed";
-      message = `Payment not completed: ${verified.gateway_response || "unknown reason"}`;
-    }
-  } catch (error) {
-    console.error("payment verify failed:", error);
-    message =
-      "Payment verification failed. Please contact support if you were charged.";
-    status = "failed";
-  }
-
-  const ok = status === "success";
-
-  const badgeStyle: React.CSSProperties = ok
-    ? {
-        ...badgeBase,
-        background: "rgba(46, 229, 157, 0.12)",
-        color: "#2ee59d",
-        border: "1px solid rgba(46, 229, 157, 0.35)",
-      }
-    : {
-        ...badgeBase,
-        background: "rgba(240, 80, 90, 0.12)",
-        color: "#fb505a",
-        border: "1px solid rgba(240, 80, 90, 0.35)",
-      };
+  const { outcome, message } = await resolvePayment(reference);
 
   return (
-    <html lang="en">
-      <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>
-          {ok ? "Payment Successful" : "Payment Failed"} — Civic Play
-        </title>
-      </head>
-      <body style={pageStyle}>
-        <div style={cardStyle}>
-          <div style={badgeStyle}>
-            {ok ? "Payment successful" : "Payment failed"}
-          </div>
-          <h1
-            style={{
-              margin: "0 0 0.5rem",
-              fontSize: "1.5rem",
-              lineHeight: "1.25",
-              color: ok ? "#2ee59d" : "#fb505a",
-            }}
-          >
-            {ok ? "Your order is confirmed 🎉" : "Payment not completed"}
-          </h1>
-          <p
-            style={{
-              color: "#a8b3c8",
-              margin: "0 0 1.5rem",
-              lineHeight: "1.5",
-              fontSize: "0.95rem",
-            }}
-          >
-            {message}
-          </p>
-          <p
-            style={{
-              fontFamily: "ui-monospace, SFMono-Regular, monospace",
-              fontSize: "0.8rem",
-              color: "#6f7d99",
-              wordBreak: "break-all",
-            }}
-          >
-            Reference: {reference}
-          </p>
-          {ok ? (
-            <p style={{ color: "#a8b3c8", marginTop: "1rem" }}>
-              Thank you for your purchase. Your Civic Play card packs are on
-              their way.
-            </p>
-          ) : (
-            <>
-              <p style={{ color: "#a8b3c8", marginTop: "1rem" }}>
-                Not charged? Try again or use bank transfer.
-              </p>
-              <a
-                href="/payment"
-                style={{
-                  color: "#2ee59d",
-                  textDecoration: "none",
-                  fontWeight: 600,
-                }}
-              >
-                Return to payment
-              </a>
-            </>
-          )}
-        </div>
-      </body>
-    </html>
+    <PaymentShell>
+      <ResultCard outcome={outcome} message={message} reference={reference} />
+    </PaymentShell>
   );
 }
