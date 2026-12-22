@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { BecomePartnerModal } from "./BecomePartnerModal";
 import { DonateCardModal } from "./DonateCardModal";
+import { submitPartnershipInquiry } from "@/lib/partners";
 import { Link, Link2 } from "lucide-react";
 
 type MenuOverlayProps = {
@@ -111,6 +112,9 @@ export function MenuOverlay({ open, onClose }: MenuOverlayProps) {
       <BecomePartnerModal
         open={showPartnerModal}
         onClose={() => setShowPartnerModal(false)}
+        onSubmit={async (data) => {
+          await submitPartnershipInquiry(data);
+        }}
       />
 
       {/* Donate Card Modal */}

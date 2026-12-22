@@ -29,7 +29,7 @@ export function CardPack({
   return (
     <article
       className={[
-        "relative flex flex-col h-full rounded-2xl  overflow-hidden p-6 bg-[var(--color-green)]/50 backdrop-blur-md transition-all hover:bg-[var(--color-green)]/20",
+        "relative flex flex-col h-full rounded-2xl  overflow-hidden p-6 bg-[var(--color-green)]/50 backdrop-blur-md transition-all hover:bg-[var(--color-green)]/20 hover:scale-105 duration-500",
         borderColor,
         shadow,
       ].join(" ")}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type FormValues = {
+export type FormValues = {
   name: string;
   email: string;
   organization: string;
@@ -136,7 +136,7 @@ export function BecomePartnerModal({
           <div className="p-6 space-y-6 overflow-y-auto max-h-[70vh] scrollbar scrollbar-thin scrollbar-track-[var(--color-navy-deep)]/20 scrollbar-thumb-[var(--color-cream)]/30 hover:scrollbar-thumb-[var(--color-cream)]/50">
             {/* Success state */}
             {submitStatus === "success" && (
-              <div className="space-y-4 text-center">
+              <div className="space-y-4 text-center flex flex-col items-center justify-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green/20 text-green mb-2">
                   ✓
                 </div>
@@ -287,7 +287,9 @@ export function BecomePartnerModal({
 
                 <div className="space-y-4">
                   {loading ? (
-                    <div className="loader mx-auto" />
+                    <span className="flex items-center justify-center w-full rounded-full bg-green/20 px-6 py-2..5">
+                      <div className="loader mx-auto" />
+                    </span>
                   ) : (
                     <button
                       type="submit"
