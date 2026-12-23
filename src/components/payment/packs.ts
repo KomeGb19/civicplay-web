@@ -23,8 +23,8 @@ export const CARD_PACKS: CardPack[] = [
     id: "starter",
     name: "Starter Pack",
     decks: 1,
-    priceNaira: 150,
-    priceKobo: 150_00,
+    priceNaira: 8000,
+    priceKobo: 8000_00,
     description:
       "One deck of civic question cards — perfect for individuals and small groups.",
   },
